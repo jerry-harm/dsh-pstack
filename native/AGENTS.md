@@ -1,6 +1,6 @@
 # native 基准
 
-`upstream.lock.json` 记录已发布上游的版本、commit 和来源路径。`scripts/fetch-upstream.ts` 据此恢复未入库的 `upstream/`。`scripts/generate-pstack.ts` 按 `scripts/lib/generate.ts` 的规则注入映射指引和 `dsh.md`，生成 `pstack/`。两棵树均由脚本维护。
+`upstream.lock.json` 记录已发布上游的版本、commit 和来源路径。`scripts/fetch-upstream.ts` 据此恢复未入库的 `upstream/`。`scripts/generate-pstack.ts` 按 `scripts/lib/generate.ts` 的规则注入映射指引和 `dsh.md`，并把生成文本中的 Cursor 技能根目录改写为统一的 `.agents/skills/` 与 `~/.agents/skills/`、把 `.cursor/rules/**` 改写为 DSH 规则链中的 `AGENTS.local.md`，生成 `pstack/`。适配表左列的 Cursor 原词保留不改。两棵树均由脚本维护。
 
 ## 如何更新上游
 

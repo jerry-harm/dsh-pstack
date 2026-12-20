@@ -13,7 +13,7 @@ describe("native tree generation", () => {
   it("preserves the packaged scope, injects the adapter and links to omitted resources", () => {
     const source = tree({
       "skills/probe/SKILL.md":
-        "---\nname: probe\n---\n# Probe\n\nRead [reference](reference.md) and [harness](../../docs/harness/claude-code.md#tools).\n",
+        "---\nname: probe\n---\n# Probe\n\nRead [reference](reference.md) and [harness](../../docs/harness/claude-code.md#tools). Write `.cursor/skills/<name>/SKILL.md` or `~/.cursor/skills/<name>/SKILL.md`. Audit `.cursor/rules/**`.\n",
       "skills/probe/reference.md": "Use the `Task` tool.\n",
       "skills/probe/run.sh": "#!/bin/sh\n",
       "skills/plain/SKILL.md": "---\nname: plain\n---\n# Plain\n\nWrite a short response.\n",
@@ -39,6 +39,12 @@ describe("native tree generation", () => {
     );
     expect(files.get("skills/probe/SKILL.md")!.bytes.toString()).toContain(
       "[harness](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/claude-code.md#tools)",
+    );
+    expect(files.get("skills/probe/SKILL.md")!.bytes.toString()).toContain(
+      "Write `.agents/skills/<name>/SKILL.md` or `~/.agents/skills/<name>/SKILL.md`.",
+    );
+    expect(files.get("skills/probe/SKILL.md")!.bytes.toString()).toContain(
+      "Audit `AGENTS.local.md`.",
     );
     expect([...files.keys()].sort()).toEqual(
       [

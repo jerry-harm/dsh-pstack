@@ -6,6 +6,16 @@ const INJECTION = `In DeepSeek Harness, read [the DSH adapter](../../${ADAPTER_T
 const GITHUB = "https://github.com/cursor/plugins";
 const LINK = /\]\(([^)\s]+)\)/g;
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Cursor paths mapped to their DSH equivalents in generated guidance. */
+const DSH_PATH_REWRITES: readonly (readonly [string, string])[] = [
+  ["~/.cursor/skills/", "~/.agents/skills/"],
+  [".cursor/skills/", ".agents/skills/"],
+  [".cursor/rules/**", "AGENTS.local.md"],
+];
+
+function adaptPaths(text: string): string {
+  return DSH_PATH_REWRITES.reduce((next, [from, to]) => next.replaceAll(from, to), text);
+}
 
 export interface TreeFile {
   bytes: Buffer;
@@ -123,7 +133,7 @@ export function renderPstack(
   }
   for (const [path, entry] of files) {
     if (!path.endsWith(".md")) continue;
-    const text = entry.bytes.toString("utf8").replace(LINK, (link, href: string) => {
+    let text = entry.bytes.toString("utf8").replace(LINK, (link, href: string) => {
       const local = href.replace(/[#?].*/, "");
       if (!local || /^[a-z][a-z0-9+.-]*:/i.test(local)) return link;
       const target = posix.join(posix.dirname(path), local).replace(/\/$/, "");
@@ -131,6 +141,7 @@ export function renderPstack(
       const kind = source.has(target) ? "blob" : "tree";
       return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
+    if (path !== ADAPTER_TREE) text = adaptPaths(text);
     entry.bytes = Buffer.from(text);
   }
   return {
