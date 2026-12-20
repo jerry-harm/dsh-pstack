@@ -245,6 +245,10 @@
   width: 100%;
   text-align: left;
 }
+.pstack-select-anchor {
+  width: 100%;
+  min-width: 0;
+}
 .pstack-select > svg {
   flex: none;
 }

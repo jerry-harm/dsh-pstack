@@ -1,7 +1,9 @@
 /** Shared controls for the pstack client surfaces. */
 
 import {
+  useEffect,
   useId,
+  useRef,
   useState,
   type ComponentProps,
   type ReactElement,
@@ -88,7 +90,37 @@ export function SelectField({
 }): ReactElement {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [side, setSide] = useState<"bottom" | "top">("bottom");
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const selected = items.find((item) => item.id === value);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event): void => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('[role="menu"], [data-menu-popup]') !== null
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+  const toggle = (): void => {
+    if (disabled) return;
+    if (!open) {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      const below = rect === undefined ? 0 : window.innerHeight - rect.bottom;
+      const above = rect?.top ?? 0;
+      setSide(below < 360 && above > below ? "top" : "bottom");
+    }
+    setOpen(!open);
+  };
   return (
     <div className="pstack-field">
       <label id={`${id}-label`} htmlFor={id} className="pstack-caption">
@@ -98,6 +130,10 @@ export function SelectField({
         open={open}
         portal
         minWidthFromAnchor
+        anchorRef={triggerRef}
+        side={side}
+        maxVisibleRows={10}
+        className="pstack-select-anchor"
         autoFocus
         selectedId={value}
         items={items}
@@ -108,6 +144,7 @@ export function SelectField({
         }}
         anchor={
           <PrimitiveButton
+            ref={triggerRef}
             id={id}
             variant="outline"
             className="pstack-select"
@@ -117,7 +154,7 @@ export function SelectField({
             aria-describedby={ariaLabel === undefined ? undefined : `${id}-value`}
             aria-haspopup="menu"
             aria-expanded={open}
-            onClick={() => setOpen(!open)}
+            onClick={toggle}
           >
             <span id={`${id}-value`} className="pstack-copy pstack-file-path">
               {selected?.label ?? value}
